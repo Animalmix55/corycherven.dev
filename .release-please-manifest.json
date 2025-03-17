@@ -1,5 +1,7 @@
 {
     "packages/Web/Home": "0.1.0",
     "packages/Web/Root": "0.1.0",
+    "packages/Web/Shared": "0.1.0",
+    "packages/Web/Theme": "0.1.0",
     ".": "0.1.0"
 }

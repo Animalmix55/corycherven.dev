@@ -2,7 +2,9 @@
     "packages": {
         ".": {},
         "packages/Web/Home": {},
-        "packages/Web/Root": {}
+        "packages/Web/Root": {},
+        "packages/Web/Shared": {},
+        "packages/Web/Theme": {}
     },
     "plugins": [
         {
