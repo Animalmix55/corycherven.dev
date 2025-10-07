@@ -1,0 +1,18 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Minimal Node.js Lambda scheduled every minute
+
+Resources:
+  MyScheduledFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: index.handler      # maps to app.js → exports.handler
+      Runtime: nodejs20.x
+      CodeUri: ./dist            # your code folder
+      MemorySize: 128
+      Timeout: 180
+      Events:
+        EveryMinute:
+          Type: Schedule
+          Properties:
+            Schedule: rate(1 day)    # run once every day
