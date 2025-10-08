@@ -3,7 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 Description: Minimal Node.js Lambda scheduled every minute
 
 Resources:
-  MyScheduledFunction:
+  JoeyPullLambdaFunction:
     Type: AWS::Serverless::Function
     Properties:
       Handler: index.handler      # maps to app.js → exports.handler
