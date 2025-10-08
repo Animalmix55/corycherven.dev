@@ -3,6 +3,16 @@ import {
     GetSecretValueCommand
 } from '@aws-sdk/client-secrets-manager';
 
+/**
+ * The structure of the AWS Secrets used by the JoeyPullLambda
+ */
+export interface AWSSecrets {
+    /**
+     * The ID of the Infura secret in AWS Secrets Manager
+     */
+    InfuraSecretId: string;
+}
+
 const smClient = new SecretsManagerClient({});
 
 /**
@@ -21,3 +31,36 @@ export const getJsonSecret = <TSecret>(secretId: string): Promise<TSecret> => {
         throw new Error(`Secret not found: ${secretId}`);
     });
 };
+
+let cachedSecrets: AWSSecrets | undefined;
+/**
+ * Gets the AWS secrets used by the JoeyPullLambda
+ * @returns The AWS secrets used by the JoeyPullLambda
+ */
+export const getAWSSecrets = async (): Promise<AWSSecrets> => {
+    if (cachedSecrets) return cachedSecrets;
+
+    const secretArn = process.env.SecretArn;
+    if (!secretArn) throw new Error('Missing SecretArn environment variable');
+
+    cachedSecrets = await getJsonSecret<AWSSecrets>(secretArn);
+    return cachedSecrets;
+};
+
+export function getAWSSecret<TKey extends keyof AWSSecrets>(
+    key: TKey,
+    required?: false
+): Promise<AWSSecrets[TKey] | undefined>;
+export function getAWSSecret<TKey extends keyof AWSSecrets>(
+    key: TKey,
+    required: true
+): Promise<AWSSecrets[TKey]>;
+export async function getAWSSecret(
+    key: keyof AWSSecrets,
+    required: boolean = true
+): Promise<string> {
+    const secrets = await getAWSSecrets();
+    const value = secrets[key];
+    if (required && !value) throw new Error(`Missing secret key: ${key}`);
+    return value;
+}

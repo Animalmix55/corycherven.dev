@@ -116,3 +116,5 @@ export const handler = async (
         )
     );
 };
+
+export default {};

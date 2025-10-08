@@ -43,8 +43,12 @@ resource "aws_lambda_function" "joey_pull" {
   timeout       = 180
   environment {
     variables = {
-      SECRET_ARN = aws_secretsmanager_secret.joey_secret.arn,
-      TABLE_NAME = aws_dynamodb_table.token_incubation.name
+      SecretArn = aws_secretsmanager_secret.joey_secret.arn,
+      TokenIncubationTable = aws_dynamodb_table.token_incubation.name,
+      InfuraNetwork = "polygon-mainnet",
+      BlockLookback = "45000", # Approx 1 day of blocks on Polygon
+      JoeyTokenAddress = "0xb6fd6ba3fc87816e1a5450a02f69577dfa46a475",
+      JoeyIncubatorAddress = "0xaa14D7ECcEA8f671f48E2856707B689795EF40c0"
     }
   }
 }

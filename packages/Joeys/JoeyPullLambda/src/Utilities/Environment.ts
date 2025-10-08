@@ -1,8 +1,5 @@
 export interface EnvironmentVariables {
-    /**
-     * The ID of the Infura secret in AWS Secrets Manager
-     */
-    InfuraSecretId: string;
+    SecretArn: string;
     /**
      * The network to connect to (e.g. polygon-mainnet)
      */

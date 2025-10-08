@@ -1,11 +1,7 @@
 import { providers } from 'ethers';
 import Bottleneck from 'bottleneck';
 import { getEnvironmentVariable } from './Environment';
-import { getJsonSecret } from './Secrets';
-
-interface InfuraSecret {
-    secretKey: string;
-}
+import { getAWSSecret } from './Secrets';
 
 export const InfuraLimiter = new Bottleneck({
     reservoir: 2000, // credits available now
@@ -18,11 +14,10 @@ export const InfuraLimiter = new Bottleneck({
  * @returns The JSON-RPC URL.
  */
 export const getRpcUrl = async (): Promise<string> => {
-    const secretId = getEnvironmentVariable('InfuraSecretId', true);
+    const secretKey = await getAWSSecret('InfuraSecretId', true);
     const network = getEnvironmentVariable('InfuraNetwork', true);
 
-    const secret = await getJsonSecret<InfuraSecret>(secretId);
-    return `https://${network}.infura.io/v3/${secret.secretKey}`;
+    return `https://${network}.infura.io/v3/${secretKey}`;
 };
 
 /**
