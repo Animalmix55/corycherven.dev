@@ -32,6 +32,9 @@ const isInitialized = async (): Promise<boolean> => {
     return joeySupply === incubationRows;
 };
 
+/**
+ * Lambda function handler
+ */
 export const handler = async (
     _: ScheduledEvent,
     __: Context

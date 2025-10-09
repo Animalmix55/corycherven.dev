@@ -19,6 +19,12 @@ resource "aws_dynamodb_table" "token_incubation" {
 
 // Lambda function definition
 
+data "archive_file" "lambda_zip" {
+  type        = "zip"
+  source_dir  = "${path.module}/dist"
+  output_path = "${path.module}/dist.zip"
+}
+
 resource "aws_iam_role" "lambda_exec" {
   name = "joey_pull_lambda_exec"
   assume_role_policy = jsonencode({
@@ -38,9 +44,11 @@ resource "aws_lambda_function" "joey_pull" {
   handler       = "index.handler"
   runtime       = "nodejs20.x"
   role          = aws_iam_role.lambda_exec.arn
-  filename      = "dist.zip"         # Path to your zipped code
+  filename      = data.archive_file.lambda_zip.output_path
+  source_code_hash = data.archive_file.lambda_zip.output_base64sha256
   memory_size   = 128
   timeout       = 180
+  publish       = true
   environment {
     variables = {
       SecretArn = aws_secretsmanager_secret.joey_secret.arn,
