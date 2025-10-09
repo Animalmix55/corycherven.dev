@@ -10,22 +10,15 @@ export const InfuraLimiter = new Bottleneck({
 });
 
 /**
- * Gets the RPC URL for connecting to the Ethereum network.
- * @returns The JSON-RPC URL.
- */
-export const getRpcUrl = async (): Promise<string> => {
-    const secretKey = await getAWSSecret('InfuraSecretId', true);
-    const network = getEnvironmentVariable('InfuraNetwork', true);
-
-    return `https://${network}.infura.io/v3/${secretKey}`;
-};
-
-/**
  * Gets the ethers RPC provider for interacting with the Ethereum network.
  * @returns The JSON-RPC provider.
  */
 export const getRpcProvider = async (): Promise<providers.JsonRpcProvider> => {
-    const provider = new providers.JsonRpcProvider(await getRpcUrl());
+    const network = getEnvironmentVariable('InfuraNetwork', true);
+    const provider = new providers.InfuraProvider(network, {
+        projectId: await getAWSSecret('InfuraProjectId', true),
+        projectSecret: await getAWSSecret('InfuraProjectSecret', true)
+    });
     return provider;
 };
 

@@ -8,9 +8,14 @@ import {
  */
 export interface AWSSecrets {
     /**
-     * The ID of the Infura secret in AWS Secrets Manager
+     * The Infura Project Secret (API Key)
      */
-    InfuraSecretId: string;
+    InfuraProjectSecret: string;
+
+    /**
+     * The Infura Project ID
+     */
+    InfuraProjectId: string;
 }
 
 const smClient = new SecretsManagerClient({});

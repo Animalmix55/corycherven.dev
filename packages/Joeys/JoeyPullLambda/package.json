@@ -4,8 +4,6 @@
     "version": "0.0.1",
     "scripts": {
         "build": "rimraf dist && rollup -c",
-        "zip": "cd dist && bestzip ../dist.zip * && cd ..",
-        "build-zip": "yarn build && yarn zip",
         "terraform-deploy": "terraform apply"
     },
     "dependencies": {
@@ -21,7 +19,6 @@
         "@rollup/plugin-json": "6.1.0",
         "@rollup/plugin-node-resolve": "16.0.2",
         "@types/aws-lambda": "8.10.152",
-        "bestzip": "2.2.1",
         "rimraf": "6.0.1",
         "rollup": "4.52.4",
         "rollup-plugin-typescript2": "0.36.0",
