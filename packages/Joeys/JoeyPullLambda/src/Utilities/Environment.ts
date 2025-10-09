@@ -20,6 +20,10 @@ export interface EnvironmentVariables {
      * The amount of blocks to look back for events each run
      */
     BlockLookback: `${number}`;
+    /**
+     * The referrer to use with Infura requests
+     */
+    InfuraReferrer: string;
 }
 
 /**

@@ -1,5 +1,9 @@
 import { UpdateCommand, DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import { DynamoDBClient, ScanCommand } from '@aws-sdk/client-dynamodb';
+import {
+    DynamoDBClient,
+    QueryCommand,
+    ScanCommand
+} from '@aws-sdk/client-dynamodb';
 import pLimit from 'p-limit';
 import { getEnvironmentVariable } from './Environment';
 import {
@@ -8,7 +12,27 @@ import {
 } from '../Models/TokenIncubation';
 
 const dynamoDB = DynamoDBDocumentClient.from(new DynamoDBClient({}));
-const limit = pLimit(5);
+const limit = pLimit(50);
+
+export const hasIncubationRecord = async (
+    tokenId: number
+): Promise<boolean> => {
+    const incubationTable = getEnvironmentVariable(
+        'TokenIncubationTable',
+        true
+    );
+
+    const command = new QueryCommand({
+        TableName: incubationTable,
+        KeyConditionExpression: `${TokenIncubationFields.tokenId} = :tokenId`,
+        ExpressionAttributeValues: {
+            ':tokenId': { N: tokenId.toString() }
+        }
+    });
+
+    const res = await limit(() => dynamoDB.send(command));
+    return !!(res && res.Items && res.Items.length);
+};
 
 /**
  * Upserts the token incubation information in the DynamoDB table.
@@ -39,11 +63,12 @@ export const applyTokenIncubation = async (
         },
         UpdateExpression: `SET ${TokenIncubationFields.maturesAtUnixSeconds} = :maturesAtUnixSeconds, ${TokenIncubationFields.blockNumber} = :updateBlockNumber`,
         // only update if the current date is less than the new maturation date
-        ConditionExpression: `attribute_not_exists(${TokenIncubationFields.maturesAtUnixSeconds}) OR ${TokenIncubationFields.maturesAtUnixSeconds} < :maturesAtUnixSeconds`,
+        ConditionExpression: `attribute_not_exists(${TokenIncubationFields.blockNumber}) OR (${TokenIncubationFields.blockNumber} < :updateBlockNumber)`,
         ExpressionAttributeValues: {
             ':maturesAtUnixSeconds': maturesAtUnixSeconds,
             ':updateBlockNumber': updateBlockNumber
-        }
+        },
+        ReturnValues: 'UPDATED_NEW'
     });
 
     const res = await limit(() => dynamoDB.send(command));

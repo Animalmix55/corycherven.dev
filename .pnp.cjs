@@ -3625,6 +3625,7 @@ const RAW_RUNTIME_STATE =
           ["rimraf", "npm:6.0.1"],\
           ["rollup", "npm:4.52.4"],\
           ["rollup-plugin-typescript2", "virtual:7da98fc53f88717d8cc1a496963ec5b3c075aded08a998530d8c8e8353a91bdc43c5bd2e0b37fc46219ef105482bc9b0ae852eec053e8d3dac3d668e0af6b8c7#npm:0.36.0"],\
+          ["source-map-support", "npm:0.5.21"],\
           ["typescript", "patch:typescript@npm%3A5.7.3#optional!builtin<compat/typescript>::version=5.7.3&hash=5786d5"]\
         ],\
         "linkType": "SOFT"\

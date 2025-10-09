@@ -8,13 +8,14 @@ const config = {
     input: 'src/index.ts',
     output: {
         dir: 'dist',
-        format: 'cjs'
+        format: 'cjs',
+        sourcemap: true
     },
     plugins: [
-        nodeResolve({ preferBuiltins: true }),
+        nodeResolve({ preferBuiltins: true, browser: false }),
         json(),
         typescript(),
-        commonjs()
+        commonjs({ sourceMap: true })
     ]
 };
 

@@ -1,10 +1,11 @@
+import 'source-map-support/register';
 import type { ScheduledEvent, Context } from 'aws-lambda';
 import { getTokenIncubationRowCount } from './Utilities/DynamoDb';
 import {
     foreachTokenIncubation,
-    getIncubationEventsSince,
+    getIncubationEventsBetween,
     getJoeySupply,
-    getUnincubatedEventsSince
+    getUnincubatedEventsBetween
 } from './Utilities/Joey';
 import * as DynamoDb from './Utilities/DynamoDb';
 import { getEnvironmentVariable } from './Utilities/Environment';
@@ -44,24 +45,27 @@ export const handler = async (
     if (!_isInitialized) {
         console.info('Initializing...');
 
-        foreachTokenIncubation(async (tokenIncubation) => {
-            const { tokenId, maturesAtUnixSeconds } = tokenIncubation;
+        await foreachTokenIncubation(
+            async (tokenIncubation) => {
+                const { tokenId, maturesAtUnixSeconds } = tokenIncubation;
 
-            // Process each token's incubation data
-            console.info(
-                `Token ID: ${tokenId}, Maturation Date: ${maturesAtUnixSeconds === false ? 'Never' : new Date(maturesAtUnixSeconds * 1000).toISOString()}`
-            );
-
-            // save to DynamoDB
-            const wasApplied =
-                await DynamoDb.applyTokenIncubation(tokenIncubation);
-
-            if (!wasApplied) {
-                console.error(
-                    `Did not apply token incubation for Token ID: ${tokenId}`
+                // Process each token's incubation data
+                console.info(
+                    `[Init] Token ID: ${tokenId}, Maturation Date: ${maturesAtUnixSeconds === false ? 'Never' : new Date(maturesAtUnixSeconds * 1000).toISOString()}`
                 );
+
+                // save to DynamoDB
+                const wroteChange =
+                    await DynamoDb.applyTokenIncubation(tokenIncubation);
+
+                console.debug(
+                    `[Init] Write completed, token ID ${tokenId}, upserted: ${wroteChange}`
+                );
+            },
+            {
+                skipIf: (tId) => DynamoDb.hasIncubationRecord(tId)
             }
-        });
+        );
 
         return;
     }
@@ -74,9 +78,14 @@ export const handler = async (
     const currentBlockNumber = await getCurrentBlock();
     const startBlockNumber = currentBlockNumber - blockLookback;
 
-    const incubationEvents = await getIncubationEventsSince(startBlockNumber);
-    const unincubationEvents =
-        await getUnincubatedEventsSince(startBlockNumber);
+    const incubationEvents = await getIncubationEventsBetween(
+        startBlockNumber,
+        currentBlockNumber
+    );
+    const unincubationEvents = await getUnincubatedEventsBetween(
+        startBlockNumber,
+        currentBlockNumber
+    );
 
     // Process events
     console.info(`Found ${incubationEvents.length} incubation events`);
