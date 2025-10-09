@@ -1,4 +1,4 @@
-import { providers } from 'ethers';
+import { ethers, providers } from 'ethers';
 import Bottleneck from 'bottleneck';
 import { getEnvironmentVariable } from './Environment';
 import { getAWSSecret } from './Secrets';
@@ -29,4 +29,14 @@ export const getRpcProvider = async (): Promise<providers.JsonRpcProvider> => {
 export const getCurrentBlock = async (): Promise<number> => {
     const provider = await getRpcProvider();
     return InfuraLimiter.schedule(() => provider.getBlockNumber());
+};
+
+/**
+ * Gets a signer connected to the RPC provider with a random wallet.
+ * @returns A signer connected to the RPC provider.
+ */
+export const getSigner = async () => {
+    const rpcProvider = await getRpcProvider();
+    const wallet = ethers.Wallet.createRandom();
+    return wallet.connect(rpcProvider);
 };

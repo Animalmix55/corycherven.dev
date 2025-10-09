@@ -48,12 +48,11 @@ resource "aws_lambda_function" "joey_pull" {
   source_code_hash = data.archive_file.lambda_zip.output_base64sha256
   memory_size   = 128
   timeout       = 180
-  publish       = true
   environment {
     variables = {
       SecretArn = aws_secretsmanager_secret.joey_secret.arn,
       TokenIncubationTable = aws_dynamodb_table.token_incubation.name,
-      InfuraNetwork = "polygon-mainnet",
+      InfuraNetwork = "matic",
       BlockLookback = "45000", # Approx 1 day of blocks on Polygon
       JoeyTokenAddress = "0xb6fd6ba3fc87816e1a5450a02f69577dfa46a475",
       JoeyIncubatorAddress = "0xaa14D7ECcEA8f671f48E2856707B689795EF40c0"
