@@ -5,7 +5,7 @@ import {
     JoeyIncubationManager__factory
 } from '../Typechain/factories/contracts/joey';
 import { getEnvironmentVariable } from './Environment';
-import { getCurrentBlock, getSigner, InfuraLimiter } from './Infura';
+import { getCurrentBlock, getRpcProvider, InfuraLimiter } from './Infura';
 import {
     IncubatedEvent,
     UnincubatedEvent
@@ -22,8 +22,11 @@ export const getIncubatorContract =
             'JoeyIncubatorAddress',
             true
         );
-        const signer = await getSigner();
-        const factory = new JoeyIncubationManager__factory(signer);
+        const rpcProvider = await getRpcProvider();
+        const factory = JoeyIncubationManager__factory.connect(
+            incubatorAddress,
+            rpcProvider
+        );
         return factory.attach(incubatorAddress);
     };
 
@@ -33,8 +36,8 @@ export const getIncubatorContract =
  */
 export const getTokenContract = async (): Promise<Joey> => {
     const tokenAddress = getEnvironmentVariable('JoeyTokenAddress', true);
-    const signer = await getSigner();
-    const factory = new Joey__factory(signer);
+    const rpcProvider = await getRpcProvider();
+    const factory = Joey__factory.connect(tokenAddress, rpcProvider);
     return factory.attach(tokenAddress);
 };
 
