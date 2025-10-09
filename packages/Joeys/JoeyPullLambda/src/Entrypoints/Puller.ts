@@ -1,19 +1,19 @@
 import 'source-map-support/register';
 import type { ScheduledEvent, Context } from 'aws-lambda';
-import { getTokenIncubationRowCount } from './Utilities/DynamoDb';
+import { getTokenIncubationRowCount } from '../Utilities/DynamoDb';
 import {
     foreachTokenIncubation,
     getIncubationEventsBetween,
     getJoeySupply,
     getUnincubatedEventsBetween
-} from './Utilities/Joey';
-import * as DynamoDb from './Utilities/DynamoDb';
-import { getEnvironmentVariable } from './Utilities/Environment';
-import { getCurrentBlock } from './Utilities/Infura';
+} from '../Utilities/Joey';
+import * as DynamoDb from '../Utilities/DynamoDb';
+import { getEnvironmentVariable } from '../Utilities/Environment';
+import { getCurrentBlock } from '../Utilities/Infura';
 import {
     TokenIncubation,
     TokenIncubationFields
-} from './Models/TokenIncubation';
+} from '../Models/TokenIncubation';
 
 const isInitialized = async (): Promise<boolean> => {
     // ensure joey supply = number of records in dynamodb
