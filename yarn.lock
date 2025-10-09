@@ -584,9 +584,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cory/joey-pull-lambda@workspace:packages/Joeys/JoeyPullLambda":
+"@cory/joey-pull-lambda@workspace:packages/Joeys/Lambdas":
   version: 0.0.0-use.local
-  resolution: "@cory/joey-pull-lambda@workspace:packages/Joeys/JoeyPullLambda"
+  resolution: "@cory/joey-pull-lambda@workspace:packages/Joeys/Lambdas"
   dependencies:
     "@aws-sdk/client-dynamodb": "npm:3.872.0"
     "@aws-sdk/client-secrets-manager": "npm:3.872.0"

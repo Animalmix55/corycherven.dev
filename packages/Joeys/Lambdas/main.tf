@@ -154,6 +154,24 @@ resource "aws_iam_role_policy_attachment" "lambda_secret_access_attach" {
 
 #endregion
 
+#region S3 Bucket for Rootroop
+
+// S3 Bucket for storing metadata files
+resource "aws_s3_bucket" "rootroop_bucket" {
+  bucket = "rootroop-corycherven"
+}
+
+resource "aws_s3_bucket_public_access_block" "rootroop_bucket_pab" {
+  bucket = aws_s3_bucket.rootroop_bucket.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+#endregion
+
 #region metadata fetcher lambda function definition
 
 // create a zip archive of the Lambda function code
@@ -188,9 +206,30 @@ resource "aws_lambda_function" "joeymetadatafetcherlambda" {
   role          = aws_iam_role.joeymetadatafetcher_role.arn
   environment {
     variables = {
-      INCUBATION_TABLE = aws_dynamodb_table.token_incubation.name
+      TokenIncubationTable = aws_dynamodb_table.token_incubation.name
+      RootroopS3Bucket     = aws_s3_bucket.rootroop_bucket.id
     }
   }
+}
+
+// Create IAM policy for S3 read access
+resource "aws_iam_policy" "joeymetadatafetcher_s3_readonly" {
+  name        = "joeymetadatafetcher_s3_readonly"
+  description = "Allow Lambda to read from rootroop S3 bucket"
+  policy      = jsonencode({
+    Version = "2012-10-17",
+    Statement = [{
+      Effect = "Allow",
+      Action = [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ],
+      Resource = [
+        aws_s3_bucket.rootroop_bucket.arn,
+        "${aws_s3_bucket.rootroop_bucket.arn}/*"
+      ]
+    }]
+  })
 }
 
 // Create IAM policy for DynamoDB read access
@@ -211,9 +250,21 @@ resource "aws_iam_policy" "joeymetadatafetcher_dynamodb_readonly" {
 }
 
 // Attach Basic Execution Role to the metadata fetcher Lambda execution role
+resource "aws_iam_role_policy_attachment" "joeymetadatafetcher_basic" {
+  role       = aws_iam_role.joeymetadatafetcher_role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+// Attach DynamoDB read policy to the metadata fetcher Lambda execution role
 resource "aws_iam_role_policy_attachment" "joeymetadatafetcher_dynamodb_readonly_attach" {
   role       = aws_iam_role.joeymetadatafetcher_role.name
   policy_arn = aws_iam_policy.joeymetadatafetcher_dynamodb_readonly.arn
+}
+
+// Attach S3 read policy to the metadata fetcher Lambda execution role
+resource "aws_iam_role_policy_attachment" "joeymetadatafetcher_s3_readonly_attach" {
+  role       = aws_iam_role.joeymetadatafetcher_role.name
+  policy_arn = aws_iam_policy.joeymetadatafetcher_s3_readonly.arn
 }
 
 // Create the API Gateway [rootroop.corycherven.dev]
